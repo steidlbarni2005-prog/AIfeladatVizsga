@@ -41,4 +41,70 @@ router.get('/testsql', async (request, response) => {
     }
 });
 
+router.get('/cars', async (request, response) => {
+    try {
+        const selectall = await database.selectCars();
+        response.status(200).json({
+            message: 'Ez a végpont működik.',
+            results: selectall
+        });
+    } catch (error) {
+        response.status(500).json({
+            message: 'Ez a végpont nem működik.'
+        });
+    }
+});
+
+router.get('/statistics', async (request, response) => {
+    try {
+        const selectall = await database.selectCars();
+        let markak = [];
+        selectall.forEach((element1) => {
+            let found = false;
+            let i = 0;
+
+            while (i < markak.length) {
+                if (markak[i].marka == element1.brand) {
+                    markak[i].db++;
+                    found = true;
+                }
+
+                i++;
+            }
+
+            if (!found) {
+                markak.push({ marka: element1.brand, db: 1 });
+            }
+        });
+        response.status(200).json({
+            message: 'Ez a végpont működik.',
+            results: markak
+        });
+    } catch (error) {
+        response.status(500).json({
+            message: error.message
+        });
+    }
+});
+router.post('/addCar', upload.none(), async (request, response) => {
+    let adatok = request.body;
+
+    await database.uploadCar(
+        adatok.brand,
+        adatok.model,
+        adatok.color,
+        adatok.year,
+        adatok.fuelType
+    );
+    try {
+        response.status(200).json({
+            message: 'Ez a végpont működik.',
+            results: markak
+        });
+    } catch (error) {
+        response.status(500).json({
+            message: error.message
+        });
+    }
+});
 module.exports = router;
